@@ -1,0 +1,28 @@
+ R←Test_API_002(stopFlag batchFlag);⎕TRAP;api;M;parms;parms2;names;ts;filename1;filename2;records
+⍝ Every API function gives the same result as the function it covers.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ api←##.MorseWriter.API
+ M←##.MorseWriter
+
+ →T.PassesIf api.Version≡M.Version
+ →T.PassesIf api.History≡M.History
+
+ parms←api.CreateParms GetTempPath'Test_API_002'
+ parms2←M.CreateParms GetTempPath'Test_API_002'
+ names←parms.⎕NL ¯2
+ →T.PassesIf names≡parms2.⎕NL ¯2
+ →T.PassesIf(parms⍎¨names)≡parms2⍎¨names
+
+ ts←2026 11 22 14 3 11
+ →T.PassesIf(parms api.Filename ts)≡parms M.Filename ts
+
+ parms←∆Parms'Test_API_002'
+ filename1←parms api.Write ∆Record'published' 'Through the API'
+ filename2←parms M.Write ∆Record'published' 'Direct'
+ →T.PassesIf filename1≡filename2
+ records←∆ReadRecords filename1
+ →T.PassesIf'Through the API' 'Direct'≡records.subject
+
+ R←T._OK

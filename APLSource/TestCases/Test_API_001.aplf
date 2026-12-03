@@ -1,0 +1,20 @@
+ R←Test_API_001(stopFlag batchFlag);⎕TRAP;public;covers;name;source
+⍝ The API offers exactly the functions listed by Public, and every cover forwards to the function of the same name.
+⍝ Make generates the API from Public, so a function added to one but not to the other fails here.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ R←T._Failed
+
+ public←##.MorseWriter.Public
+ →T.PassesIf 0<≢public
+ →T.PassesIf public≡∪public
+ →T.PassesIf∧/(⌊##.MorseWriter.⎕NC public)∊2 3     ⍝ History is a variable; detailed nameclasses, hence ⌊
+
+ covers←##.MorseWriter.API.⎕NL ¯3
+ →T.PassesIf(public[⍋public])≡covers[⍋covers]
+
+ :For name :In public
+     source←⊃,/##.MorseWriter.API.⎕NR name
+     →T.PassesIf∨/('##.',name)⍷source
+ :EndFor
+
+ R←T._OK
